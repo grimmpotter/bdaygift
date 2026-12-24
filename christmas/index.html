@@ -722,7 +722,7 @@ body.hunt { overflow:hidden; }
 #runner.searching #loot.letter::after { inset:35% auto auto 40%; animation:none; }
 #runner.searching #loot:focus-visible { outline:4px solid white; }
 #runner.searching #loot:active { cursor:grabbing; }
-#runner.searching #grinch { animation:peek .28s cubic-bezier(.16,.85,.28,1.3); }
+#runner.searching #grinch { animation:none; }
 @keyframes peek {
   from { opacity:0; transform:translateY(20%) scale(.72) rotate(-12deg); }
   to { opacity:1; transform:none; }
@@ -1278,10 +1278,10 @@ function placeThief() {
   if (!reducedMotion.matches) {
     thief.getAnimations().forEach(animation=>animation.cancel());
     thief.animate([
-      {opacity:0,transform:'translateY(20%) scale(.7)'},
+      {opacity:1,transform:'translateY(8%) scale(.88)'},
       {opacity:1,transform:'translateY(-4%) scale(1.06)',offset:.7},
       {opacity:1,transform:'none'}
-    ],{duration:260,easing:'ease-out'});
+    ],{duration:85,easing:'ease-out'});
   }
 }
 
@@ -1295,7 +1295,7 @@ function popUp() {
   }
   chase.turns++;
   if (!reducedMotion.matches) {
-    chase.timer=setTimeout(popUp,500);
+    chase.timer=setTimeout(popUp,150);
   }
 }
 
