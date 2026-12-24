@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091831">
+  <title>A Christmas Surprise</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./gift.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+  <main>
+    <div class="ornament" aria-hidden="true">✦</div>
+    <h1>A Christmas <em>surprise</em></h1>
+    <div class="stage">
+      <div id="box" class="box" aria-hidden="true">
+        <div class="lid"></div>
+        <div class="wrapping"></div>
+        <div class="bow"></div>
+        <div class="sparkles"></div>
+      </div>
+      <div id="envelope" hidden>
+        <div class="flap"></div>
+        <article id="letter" hidden tabindex="-1">
+          <h2 id="greeting"></h2>
+          <p id="message"></p>
+          <strong id="prize"></strong>
+          <p id="signature"></p>
+        </article>
+        <div class="pocket"></div>
+        <div class="seal" aria-hidden="true">❄</div>
+      </div>
+      <button id="target" type="button" hidden></button>
+    </div>
+    <form id="lock">
+      <label for="password">Enter your password to open your gift</label>
+      <div class="entry">
+        <input id="password" type="password" placeholder="Password" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button type="button" id="show" aria-label="Show password">Show</button>
+      </div>
+      <button class="primary" type="submit">Unlock gift <span aria-hidden="true">→</span></button>
+      <p id="error" role="alert"></p>
+    </form>
+    <section id="game" hidden>
+      <p id="hint" aria-live="polite"></p>
+      <div id="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <button id="replay" type="button" hidden>Wrap it again ↻</button>
+    </section>
+  </main>
+</body>
+</html>
