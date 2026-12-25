@@ -749,6 +749,60 @@ body.hunt { overflow:hidden; }
 #lock .primary {margin-top:26px;width:min(100%,320px);}
 #lock #error {font-size:16px; margin-top:14px;}
 #lock #error:empty {margin:0;}
+#runner.teasing {
+  width:min(74vw,53svh,420px);
+  transform:translate(-50%,-50%);
+  left:50%; top:57%;
+}
+#runner.teasing #loot {
+  pointer-events:none;
+  left:68%; top:36%;
+  transform-origin:center;
+  animation:hideLetter .62s ease-in-out forwards;
+}
+@keyframes hideLetter {
+  0% { transform:translate(0,0) rotate(0); opacity:1; }
+  38% { transform:translate(-45%,22%) rotate(-14deg); opacity:1; }
+  74% { transform:translate(-93%,56%) rotate(-30deg) scale(.64); opacity:1; }
+  100% { transform:translate(-130%,48%) rotate(-40deg) scale(.25); opacity:0; }
+}
+#runner.teasing #grinch { animation:cheekyLean .65s ease-in-out; }
+@keyframes cheekyLean {
+  40% { transform:rotate(-9deg) translateX(-5%); }
+  80% { transform:rotate(4deg); }
+}
+#runner.cheeky #grinch::after {
+  content:''; position:absolute; left:64.5%; top:38%; width:8.5%; height:12%;
+  border-radius:36% 38% 55% 60%;
+  background:linear-gradient(95deg,#ac2635,#fd7c83 45%,#ed4f60 80%,#b91f32);
+  box-shadow:inset 0 5px 6px #7f1c30a1,0 3px 4px #23150866;
+  transform-origin:50% 0;
+  animation:tongueOut .38s cubic-bezier(.25,.85,.4,1.4) both;
+}
+@keyframes tongueOut {
+  from {transform:scaleY(.1);}
+  60% {transform:scaleY(1.16) rotate(12deg);}
+  to {transform:scaleY(1) rotate(7deg);}
+}
+#hunt.speaking h2 {
+  display:inline-block; position:relative;
+  background:#fff9e9; color:#153e30;
+  font:italic bold clamp(26px,5.5vw,42px)/1.15 Georgia,serif;
+  padding:14px 24px; border-radius:25px;
+  box-shadow:0 7px 22px #0004;
+  animation:talk .3s ease-out both;
+}
+#hunt.speaking h2::after {
+  content:''; position:absolute; top:99%; left:56%;
+  border:12px solid transparent; border-top-color:#fff9e9;
+}
+@keyframes talk {
+  from {transform:scale(.65) translateY(12px);opacity:0;}
+  to {transform:none;opacity:1;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #runner.teasing #loot {visibility:hidden;}
+}
 </style>
 </head>
 <body class="question"><canvas id="lights" aria-hidden="true"></canvas><canvas id="effects" aria-hidden="true"></canvas>
@@ -1322,13 +1376,36 @@ loot.onpointerdown = event => {
     loot.click();
   }
 };
-loot.onclick=()=>{
+async function teaseWithLetter() {
+  const title=byId('hunt-title');
+  title.textContent='';
+  huntHint.textContent='';
+  runner.classList.remove('searching');
+  runner.classList.add('teasing');
+  runner.style.transform='translate(-50%, -50%)';
+  thief.getAnimations().forEach(animation=>animation.cancel());
+  thief.style.backgroundPosition='0% 0%';
+  loot.style.transform='none';
+  await new Promise(resolve=>setTimeout(resolve,reducedMotion.matches?200:650));
+  loot.hidden=true;
+  runner.classList.add('cheeky');
+  title.textContent=':P';
+  await new Promise(resolve=>setTimeout(resolve,650));
+  hunt.classList.add('speaking');
+  title.textContent='ZEBI la lettre';
+  await new Promise(resolve=>setTimeout(resolve,1650));
+  hunt.classList.remove('speaking');
+  runner.classList.remove('teasing','cheeky');
+}
+
+loot.onclick=async()=>{
   if (!chase || !chase.searching) return;
   const caught=chase;
   clearTimeout(caught.timer);
   chase=null;
   const rect=loot.getBoundingClientRect();
   spark(rect.left+rect.width/2,rect.top+rect.height/2,65,240);
+  if (caught.final) await teaseWithLetter();
   hunt.hidden=true;
   document.body.classList.remove('hunt');
   runner.classList.remove('searching');
