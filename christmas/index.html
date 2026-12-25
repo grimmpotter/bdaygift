@@ -1267,7 +1267,7 @@ function placeThief() {
   const size=runner.offsetWidth;
   const direction=px>.5 ? -1 : 1;
   const edge=16;
-  const top=hunt.querySelector('header').getBoundingClientRect().bottom+16;
+  const top=chase.top;
   const horizontal=Math.max(0,width-size*1.08-edge*2);
   const vertical=Math.max(0,height-size-top-edge);
   const x=edge+px*horizontal+(direction<0 ? size*.08 : 0);
@@ -1281,7 +1281,7 @@ function placeThief() {
       {opacity:1,transform:'translateY(8%) scale(.88)'},
       {opacity:1,transform:'translateY(-4%) scale(1.06)',offset:.7},
       {opacity:1,transform:'none'}
-    ],{duration:85,easing:'ease-out'});
+    ],{duration:38,easing:'ease-out'});
   }
 }
 
@@ -1289,13 +1289,13 @@ function popUp() {
   if (!chase || !chase.searching) return;
   chase.spot=(chase.spot+1)%spots.length;
   placeThief();
-  if (chase.turns>0) {
-    const line=taunts[(chase.turns-1)%taunts.length];
+  if (chase.turns>0 && chase.turns%24===0) {
+    const line=taunts[(chase.turns/24-1)%taunts.length];
     huntHint.textContent=chase.final ? line.replace('gift','envelope') : line;
   }
   chase.turns++;
   if (!reducedMotion.matches) {
-    chase.timer=setTimeout(popUp,150);
+    chase.timer=setTimeout(popUp,65);
   }
 }
 
@@ -1311,10 +1311,17 @@ function beginSearch() {
   byId('hunt-title').textContent=chase.final ? 'Get the letter back!' : 'Steal it back!';
   huntHint.textContent=chase.final ? 'Tap the envelope in his hands.' : 'Tap the gift in his hands.';
   loot.setAttribute('aria-label',chase.final?'Steal the envelope back':'Steal the gift back');
+  chase.top=hunt.querySelector('header').getBoundingClientRect().bottom+16;
   popUp();
   loot.focus({preventScroll:true});
 }
 
+loot.onpointerdown = event => {
+  if (event.isPrimary && event.button===0) {
+    event.preventDefault();
+    loot.click();
+  }
+};
 loot.onclick=()=>{
   if (!chase || !chase.searching) return;
   const caught=chase;
@@ -1335,7 +1342,10 @@ loot.onclick=()=>{
   caught.resolve();
 };
 window.addEventListener('resize',()=>{
-  if (chase?.searching) placeThief();
+  if (chase?.searching) {
+    chase.top=hunt.querySelector('header').getBoundingClientRect().bottom+16;
+    placeThief();
+  }
 });
 
 async function steal(index,currentBox) {
